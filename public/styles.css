@@ -1,0 +1,740 @@
+/* Golden Beads — styles. Colours come from CSS variables set by the app. */
+
+:root {
+  --bg: #f6f1e7;
+  --mat: #dfe6d8;
+  --text: #1f2933;
+  --mat-line: #b9c1b4;
+  --mat-tint: #e9eee5;
+  --tray: #ebe8dc;
+  --ui: #e3ded4;
+  --ok: #2e7d32;
+  --ring: 182.3; /* 2π · 29 */
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#app canvas,
+#app svg {
+  -webkit-touch-callout: none;
+}
+
+.safe-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.stage,
+.board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/* ------------------------------------------------------------------ toolbar */
+
+.toolbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  z-index: 10;
+}
+
+.mode-bar {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.mode-bar > * + * {
+  margin-left: 14px;
+}
+
+.icon-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  padding: 7px;
+  margin: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  touch-action: none;
+  transition: transform 0.12s, background-color 0.2s;
+}
+
+.icon-btn svg {
+  display: block;
+  pointer-events: none;
+}
+
+.icon-btn.pressed {
+  transform: scale(0.92);
+}
+
+.icon-btn:focus {
+  outline: none;
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.mode-btn[aria-pressed='true'] {
+  background: var(--ui);
+  box-shadow: inset 0 0 0 3px var(--mat-line);
+}
+
+.action-btn {
+  margin-right: 36px;
+  background: var(--ui);
+}
+
+.action-btn.hint {
+  animation: hint 1.8s ease-in-out infinite;
+}
+
+@keyframes hint {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(46, 125, 50, 0.35);
+  }
+}
+
+/* The parent gear: faint, long-press only. */
+.gear {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  padding: 14px;
+  opacity: 0.2;
+  transition: opacity 0.3s;
+}
+
+.gear .ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gear .ring circle {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring);
+  stroke-dashoffset: var(--ring);
+  transition: stroke-dashoffset 0.25s ease-out;
+}
+
+.gear.holding {
+  opacity: 0.85;
+}
+
+.gear.holding .ring circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--hold-ms, 1200ms) linear;
+}
+
+/* ---------------------------------------------------------------------- mat */
+
+.mat {
+  position: absolute;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--mat);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 4px var(--mat-line);
+  transition: box-shadow 0.35s;
+}
+
+.mat.success {
+  box-shadow: inset 0 0 0 7px var(--ok), 0 0 0 4px rgba(46, 125, 50, 0.22);
+}
+
+.mat-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  transition: background-color 0.15s;
+}
+
+.mat-col + .mat-col {
+  border-left: 2px solid var(--mat-line);
+}
+
+.mat-col.drop-add {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.mat-col.drop-break {
+  background: rgba(21, 101, 192, 0.12);
+  box-shadow: inset 0 0 0 4px rgba(21, 101, 192, 0.45);
+}
+
+.mat-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mat-label .dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.mat-label .word {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  border-bottom: 5px solid;
+  padding: 0 4px 2px;
+}
+
+.mat-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.exchange-btn {
+  position: absolute;
+  z-index: 3;
+  padding: 10px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1f2933;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), inset 0 0 0 3px #1565c0;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s;
+}
+
+.exchange-btn.show {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  animation: invite 1.6s ease-in-out 0.3s 2;
+}
+
+.exchange-btn.show.pressed {
+  transform: scale(0.9);
+}
+
+@keyframes invite {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* --------------------------------------------------------------------- tray */
+
+.tray,
+.bank {
+  position: absolute;
+  background: var(--tray);
+  border-radius: 18px;
+}
+
+.tray-cell {
+  position: absolute;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.tray-cell canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.drag-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ghost-fly {
+  transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.3s;
+}
+
+.ghost-fade {
+  transition: opacity 0.25s;
+}
+
+/* -------------------------------------------------------------------- cards */
+
+.card-row {
+  position: absolute;
+  transition: opacity 0.15s;
+}
+
+.card-row.fade-swap {
+  opacity: 0;
+}
+
+.card {
+  --edge: #cfc6b5;
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--edge), 0 2px 5px rgba(0, 0, 0, 0.14);
+  white-space: nowrap;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+}
+
+.card .digit {
+  display: inline-block;
+  text-align: center;
+}
+
+.card.blank {
+  background: transparent;
+  box-shadow: none;
+  outline: 3px dashed var(--mat-line);
+  outline-offset: -3px;
+}
+
+.card.animate {
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.card.arriving {
+  opacity: 0;
+}
+
+.card-row.fused .card + .card,
+.board.fused .piece.stacked:not(.base) {
+  box-shadow: none;
+}
+
+.fuse-outline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 3px var(--ok), 0 3px 12px rgba(46, 125, 50, 0.35);
+  transition: opacity 0.25s;
+}
+
+.card-row.fused .fuse-outline,
+.board.fused .fuse-outline {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+.card-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 3px dashed var(--mat-line);
+}
+
+.card-slot {
+  transition: opacity 0.3s;
+}
+
+.card-row.fused .card-slot {
+  opacity: 0;
+}
+
+.bank-cell {
+  position: absolute;
+}
+
+.bank-cell .card {
+  pointer-events: none;
+}
+
+.bank-cell.taken .card {
+  opacity: 0.16;
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+
+.bank-cell.lifting .card,
+.bank-cell.returning .card {
+  opacity: 0.3;
+}
+
+.stack-zone {
+  position: absolute;
+  box-sizing: border-box;
+  border: 4px dashed var(--mat-line);
+  background: var(--mat-tint);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.stack-zone.success {
+  border: 4px solid var(--ok);
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.22);
+}
+
+.piece {
+  z-index: 1;
+}
+
+.piece.dragging {
+  box-shadow: inset 0 0 0 2px var(--edge), 0 12px 26px rgba(0, 0, 0, 0.25);
+}
+
+/* -------------------------------------------------------------- success mark */
+
+.check {
+  position: absolute;
+  z-index: 5;
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+}
+
+.check.show {
+  animation: pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+
+.check.show.reduced {
+  transform: none;
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------- portrait notice */
+
+.rotate {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.rotate svg {
+  width: 180px;
+  height: 180px;
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .rotate {
+    display: flex;
+  }
+}
+
+/* ------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .card.animate,
+  .ghost-fly,
+  .icon-btn {
+    transition: none;
+  }
+  .exchange-btn.show,
+  .action-btn.hint {
+    animation: none;
+  }
+  .action-btn.hint {
+    box-shadow: 0 0 0 5px rgba(46, 125, 50, 0.45);
+  }
+}
+
+/* -------------------------------------------------------------- parent menu */
+
+.menu-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
+}
+
+.menu {
+  box-sizing: border-box;
+  width: 92%;
+  max-width: 760px;
+  max-height: 92%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 24px 24px;
+  border-radius: 18px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: pan-y;
+}
+
+.menu header {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.menu h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.menu h3 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  color: #444;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+}
+
+.menu button,
+.menu select {
+  font: inherit;
+  color: inherit;
+}
+
+.menu-close,
+.menu-reset {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #1a1a1a;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.menu-reset {
+  margin-top: 16px;
+  border-color: #b3261e;
+  color: #b3261e;
+}
+
+.menu-intro,
+.menu-about,
+.menu-note {
+  color: #555;
+  font-size: 15px;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+
+.menu-row.column {
+  display: block;
+}
+
+.menu-label {
+  display: block;
+  width: 210px;
+  font-weight: 600;
+}
+
+.menu-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  margin: 3px 8px 3px 0;
+  border-radius: 50%;
+  border: 2px solid #888;
+  padding: 0;
+}
+
+.swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1a1a1a;
+}
+
+.custom-colour input {
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #888;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  border: 2px solid #1a1a1a;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-height: 48px;
+  min-width: 64px;
+  padding: 0 16px;
+  border: 0;
+  background: #fff;
+}
+
+.segmented button + button {
+  border-left: 2px solid #1a1a1a;
+}
+
+.segmented button[aria-checked='true'] {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.activity-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin: 4px 16px 4px 0;
+}
+
+.activity input {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+}
+
+.activity-icon {
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  margin-right: 8px;
+  color: #1a1a1a;
+}
+
+.menu select {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #1a1a1a;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.menu-warning {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff4e5;
+  border: 2px solid #b26a00;
+  color: #5d3a00;
+}

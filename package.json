@@ -1,0 +1,22 @@
+{
+  "name": "golden-beads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Montessori Golden Beads — offline PWA for 5–7 year olds",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && node scripts/build.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test \"test/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "start": "npm run build && node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
